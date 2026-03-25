@@ -23,17 +23,21 @@
 
 ##### 前端
 
-安裝node.js
-在終端機檢查安裝成功
+- 安裝node.js
+- 在終端機檢查安裝成功
+```bash
 node -v
 npm -v
-安裝vue
+```
+- 安裝vue
+```bash
 npm install -g @vue/cli
 vue --version
 vue create frontend
 
 cd frontend
 npm run serve
+```
 
 ##### 後端
 下載IDE (intellij)、Java JDK、mysql

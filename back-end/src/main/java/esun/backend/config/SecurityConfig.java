@@ -1,0 +1,38 @@
+package esun.backend.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    // 1. 提供密碼加密器 Bean，讓 AuthService 可以 @Autowired
+    @Bean
+    public BCryptPasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    // 2. 配置安全過濾鏈
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http
+                // 啟用 CORS 並套用 WebConfig 的設定
+                .cors(Customizer.withDefaults())
+                // 🚩 必須關閉 CSRF，否則 Vue 的 POST 請求會被 403/401 拒絕
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(auth -> auth
+                        // 允許所有 /api/auth/ 開頭的路徑（註冊、登入）不需驗證
+                        .requestMatchers("/api/auth/**").permitAll()
+                        // 其他所有請求都必須登入後才能存取
+                        .anyRequest().authenticated()
+                );
+
+        return http.build();
+    }
+}

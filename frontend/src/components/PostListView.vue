@@ -8,21 +8,24 @@
       </router-link>
 
       <div class="post-grid">
-        <div v-for="i in 4" :key="i" class="post-card" @click="$router.push('/post/1')">
+        <div v-for="post in posts" :key="post.postId" class="post-card" @click="$router.push(`/post/${post.postId}`)">
           <div class="card-header">
             <div class="user-meta">
               <div class="avatar-icon blue">»</div>
               <div class="dots-menu">⋮</div>
             </div>
+            <img :src="'http://localhost:8081' + post.image || 'default-image.png'" alt="post image" class="post-img">
           </div>
+
           <div class="card-body">
-            <h3>GCP Cloud Run 心得分享</h3>
-            <p>這是在雲端平台執行的心得分享，關於如何部署與擴展...</p>
+            <h3>{{ post.title }}</h3>
+            <p>{{ post.content }}</p>
           </div>
+
           <div class="card-footer">
-            <span class="team-label">企業電腦網路 第四組小組報告</span>
             <div class="interaction-icons">
-              <span>♡</span> <span>💬</span>
+              <span>♡ {{ post.likeCount }}</span> 
+              <span>💬</span>
             </div>
           </div>
         </div>
@@ -30,6 +33,27 @@
     </div>
   </div>
 </template>
+
+<script setup>
+import { ref, onMounted } from 'vue';
+import { getPostListApi } from '@/api/post';
+
+const posts = ref([]);
+
+const fetchPosts = async () => {
+  try {
+    const response = await getPostListApi();
+    posts.value = response.data;
+  } catch (error) {
+    console.error('撈取貼文失敗:', error);
+  }
+};
+
+// 組件掛載後執行
+onMounted(() => {
+  fetchPosts();
+});
+</script>
 
 <style scoped>
 .view-container { background-color: #121417; min-height: 100vh; padding: 40px 20px; }
@@ -43,7 +67,22 @@
 
 .post-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .post-card { background-color: #1e293b; border-radius: 12px; padding: 15px; cursor: pointer; }
-
+.post-card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.2s;
+}
+.post-card:hover {
+  transform: translateY(-5px);
+}
+.post-img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
 .user-meta { display: flex; justify-content: space-between; align-items: center; }
 .avatar-icon { background: #3b82f6; width: 30px; height: 30px; border-radius: 50%; text-align: center; line-height: 30px; }
 .dots-menu { color: #94a3b8; }

@@ -32,11 +32,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             // 3. 如果 Token 解析成功 (phone 不為 null) 且目前尚未通過驗證
             if (phone != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                // 建立一個代表該使用者的驗證物件
+                // 🚩 關鍵：必須手動建立 Authentication 物件並存入 Context
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(phone, null, new ArrayList<>());
 
-                // 把驗證資訊存入 SecurityContext，這樣後端就認得你是誰了
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
         }

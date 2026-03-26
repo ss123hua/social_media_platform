@@ -15,6 +15,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -61,4 +63,15 @@ public class PostService {
         Files.copy(file.getInputStream(), uploadPath.resolve(fileName), StandardCopyOption.REPLACE_EXISTING);
         return fileName;
     }
-}
+
+    public List<Post> getAllPosts() {
+        List<Post> posts = postRepository.findAll();
+        // 如果你的圖片路徑需要補上後端網域，可以在這裡處理
+        // posts.forEach(post -> post.setImage("http://localhost:8080" + post.getImage()));
+        return posts;
+    }
+
+    // 根據 ID 取得單一貼文
+    public Optional<Post> getPostById(Integer id) {
+        return postRepository.findById(id);
+    }}

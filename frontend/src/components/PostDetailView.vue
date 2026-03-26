@@ -1,44 +1,74 @@
 <template>
-  <div class="view-container flex-center">
+  <div class="view-container flex-center" v-if="post">
     <div class="detail-card">
       <div class="post-header">
-        <div class="avatar-icon blue">»</div>
-        <h3>GCP Cloud Run 心得分享</h3>
+        <h3>{{ post.title }}</h3>
         <div class="dots-menu">⋮</div>
       </div>
+
+      <div v-if="post.image" class="post-image-container">
+        <img :src="'http://localhost:8081' + post.image" class="post-image" alt="貼文圖片" />
+      </div>
+
+      <p class="post-text">{{ post.content }}</p>
       
-      <p class="post-text">GCP Cloud Run 心得分享是注釋節奏的修補，並努力...</p>
-      <div class="team-tag">企業電腦網路 第四組小組報告</div>
-      <div class="actions">❤️ 💬</div>
+      <div class="actions">
+        <span>❤️ {{ post.likeCount }}</span>
+      </div>
 
       <div class="comment-section">
         <h4 class="comment-title">留言區域</h4>
-        <div class="comment-input-box">
-          <textarea placeholder="發表留言..."></textarea>
-          <div class="team-tag-small">企業電腦網路 第四組小組報告</div>
-          <button class="btn-submit-comment">送出留言</button>
-        </div>
 
         <div class="comment-list">
           <div class="comment-row">
             <div class="comment-avatar green">👤</div>
             <div class="comment-content">
               <strong>李小梅</strong>
-              <p>喜歡老師～飛同學</p>
+              <p>喜歡這篇分享！</p>
             </div>
           </div>
-          <div class="comment-row">
-            <div class="comment-avatar blue">👤</div>
-            <div class="comment-content">
-              <strong>yyy</strong>
-              <p>愛愛當當好好吃喔</p>
-            </div>
-          </div>
+        </div>
+
+        <div class="comment-input-box">
+          <textarea placeholder="發表留言..."></textarea>
+          <button class="btn-submit-comment">送出留言</button>
         </div>
       </div>
     </div>
   </div>
+  
+  <div v-else-if="loading" class="view-container flex-center">
+    <p>載入中...</p>
+  </div>
 </template>
+
+<script setup>
+import { ref, onMounted } from 'vue';
+import { useRoute } from 'vue-router';
+import { getPostDetailApi } from '@/api/post';
+
+const route = useRoute();
+const post = ref(null);
+const loading = ref(true);
+
+const fetchPostDetail = async () => {
+  try {
+    const postId = route.params.id;
+    // 🚩 確保 api/post.js 裡有這個 getPostDetailApi
+    const res = await getPostDetailApi(postId);
+    post.value = res.data;
+  } catch (error) {
+    console.error("抓取失敗", error);
+    // alert("貼文不存在");
+  } finally {
+    loading.value = false;
+  }
+};
+
+onMounted(() => {
+  fetchPostDetail();
+});
+</script>
 
 <style scoped>
 .flex-center { display: flex; justify-content: center; align-items: center; background-color: #121417; min-height: 100vh; padding: 20px; }
@@ -63,4 +93,19 @@
 .green { background: #10b981; }
 .comment-content strong { display: block; font-size: 13px; }
 .comment-content p { font-size: 13px; color: #94a3b8; }
+.post-image-container {
+  width: 100%;
+  margin: 15px 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.post-image {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+}
+.post-text {
+  white-space: pre-wrap; /* 讓內容支援換行 */
+  margin-bottom: 20px;
+}
 </style>

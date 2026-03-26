@@ -10,7 +10,8 @@ import java.util.Date;
 @Component
 public class JwtUtils {
 
-    private static final SecretKey KEY = Keys.secretKeyFor(SignatureAlgorithm.HS256);
+    private static final String SECRET_STRING = "YourSuperSecretKeyForESunBackend1234567890!@#";
+    private static final SecretKey KEY = Keys.hmacShaKeyFor(SECRET_STRING.getBytes());
     private static final long EXPIRATION_TIME = 86400000;
 
     public String generateToken(String phone) {

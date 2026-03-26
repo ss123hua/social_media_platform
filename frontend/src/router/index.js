@@ -4,6 +4,7 @@ import LoginView from '@/components/LoginView.vue';
 import RegisterView from '@/components/RegisterView.vue';
 import PostListView from '@/components/PostListView.vue';
 import CreatePostView from '@/components/CreatePostView.vue';
+import PostDetailView from '@/components/PostDetailView.vue';
 
 
 const routes = [
@@ -11,11 +12,8 @@ const routes = [
     { path: '/login', component: LoginView },
     { path: '/register', component: RegisterView },
     { path: '/board', component: PostListView },
-    { 
-        path: '/create-post', 
-        component: CreatePostView,
-        meta: { requiresAuth: true } // 需要登入才能存取
-    },
+    { path: '/create-post', component: CreatePostView, meta: { requiresAuth: true } },
+    { path: '/post/:id', component: PostDetailView, props: true }
 ];
 
 const router = createRouter({

@@ -36,8 +36,8 @@
 
 <script setup>
 import { ref } from 'vue';
-import axios from 'axios';
 import { useNav } from '@/utils/navigation'; 
+import { createPostApi } from '@/api/post';
 
 const { goTo, goBack } = useNav();
 const fileInput = ref(null); // 用來抓取隱藏的 input 標籤
@@ -69,7 +69,6 @@ const handlePublish = async () => {
     return;
   }
 
-  // 🚩 關鍵：圖片上傳必須用 FormData
   const formData = new FormData();
   formData.append('title', postData.value.title);
   formData.append('content', postData.value.content);
@@ -78,18 +77,15 @@ const handlePublish = async () => {
   }
 
   try {
-    const res = await axios.post('http://localhost:8081/api/posts/create', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-        'Authorization': `Bearer ${localStorage.getItem('token')}` // 帶上 JWT
-      }
-    });
-    console.log("發文成功", res.data);
-    alert("發布成功！");
-    goTo('/board');
+    const res = await createPostApi(formData);
+
+    if (res.status === 200) {
+      alert("發文成功！");
+      goTo('/board');
+    }
   } catch (error) {
     console.error("發文失敗", error);
-    alert("發文失敗，請檢查後端連線");
+    alert("發文失敗");
   }
 };
 </script>

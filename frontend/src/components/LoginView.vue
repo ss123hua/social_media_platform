@@ -64,6 +64,7 @@ const handleLogin = async () => {
     if (response.data.token) {
       alert('登入成功！');
       localStorage.setItem('user_token', response.data.token);
+      localStorage.setItem('user_name', response.data.userName);
       router.push('/board');
     }
   } catch (error) {

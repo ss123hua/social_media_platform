@@ -8,6 +8,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -28,12 +29,13 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 // 🚩 必須關閉 CSRF，否則 Vue 的 POST 請求會被 403/401 拒絕
                 .csrf(csrf -> csrf.disable())
-                .addFilterBefore(jwtAuthenticationFilter, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         // 允許所有 /api/auth/ 開頭的路徑（註冊、登入）不需驗證
                         .requestMatchers("/api/auth/**").permitAll()
                         // 其他所有請求都必須登入後才能存取
-                        .anyRequest().authenticated()
+                        .requestMatchers("/api/post/create").permitAll()
+//                        .anyRequest().authenticated()
                 );
 
         return http.build();

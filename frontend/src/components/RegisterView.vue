@@ -115,7 +115,7 @@ const handleRegister = async () => {
   }
   try {
     const response = await registerApi(formData);
-    if (response.data.token) {
+    if (response) {
       alert("註冊成功！");
       router.push('/login');
     }

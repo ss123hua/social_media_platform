@@ -3,10 +3,44 @@
         <div class="logo"><router-link to="/" class="nav-item">Social Media Platform</router-link></div>
         <nav class="nav-links">
             <router-link to="/board" class="nav-item">動態牆</router-link>
-            <router-link to="/login" class="nav-item login-link">登入</router-link>
+            <div v-if="username" class="user-info">
+              <span>{{ username }}，您好</span>
+              <button @click="handleLogout" class="logout-btn">登出</button>
+            </div>
+
+            <router-link v-else to="/login" class="nav-item login-link">
+              登入
+            </router-link>
         </nav>
     </header>
 </template>
+
+<script setup>
+import { ref, onMounted, watch } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
+
+const router = useRouter();
+const route = useRoute();
+const username = ref('');
+
+const checkLoginStatus = () => {
+  username.value = localStorage.getItem('user_name') || '';
+};
+
+onMounted(() => {
+  checkLoginStatus();
+});
+
+watch(() => route.path, () => {
+  checkLoginStatus();
+});
+
+const handleLogout = () => {
+  localStorage.removeItem('user_token');
+  localStorage.removeItem('user_name');
+  router.push('/login');
+};
+</script>
 
 <style scoped>
 .navbar {

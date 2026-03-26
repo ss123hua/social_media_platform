@@ -23,21 +23,21 @@
       </div>
 
       <div class="comment-section">
-        <h4 class="comment-title">留言區域</h4>
+        <h4 class="comment-title">留言區</h4>
 
         <div class="comment-list">
-          <div class="comment-row">
+          <div v-for="comment in comments" :key="comment.comment_id"  class="comment-row">
             <div class="comment-avatar green">👤</div>
             <div class="comment-content">
-              <strong>李小梅</strong>
-              <p>喜歡這篇分享！</p>
+              <strong>{{ comment.userName }}</strong>
+              <p>{{ comment.content }}</p>
             </div>
           </div>
         </div>
 
         <div class="comment-input-box">
-          <textarea placeholder="發表留言..."></textarea>
-          <button class="btn-submit-comment">送出留言</button>
+          <textarea placeholder="發表留言..." v-model="new_comment"></textarea>
+          <button class="btn-submit-comment" @click="handleCommentSubmit">送出留言</button>
         </div>
       </div>
     </div>
@@ -52,10 +52,13 @@
 import { ref, computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { getPostDetailApi, deletePostApi } from '@/api/post';
+import { createCommentApi, getCommentListApi } from '@/api/comment';
 
 const route = useRoute();
 const router = useRouter();
 const post = ref(null);
+const comments = ref([]);
+const new_comment = ref('');
 const loading = ref(true);
 const currentUser = ref(parseInt(localStorage.getItem('user_id')));
 const showMenu = ref(false);
@@ -81,11 +84,37 @@ const handleDelete = async () => {
   }
 };
 
+const handleCommentSubmit = async () => {
+  try {
+    const res = await createCommentApi(post.value.postId, { content: new_comment.value });
+    if (res.status === 200) {
+      alert("留言成功！");
+      fetchComments();
+      new_comment.value = ''; 
+    } else {
+      alert("留言失敗，請稍後再試");
+    }
+  } catch (err) {
+    alert("留言失敗：" + (err.response?.data || "請稍後再試"));
+  }
+};
+
+const fetchComments = async () => {
+  try {
+    const res = await getCommentListApi(post.value.postId);
+    console.log(res)
+    comments.value = res.data;
+  } catch (err) {
+    console.error("抓取留言失敗", err);
+  }
+};
+
 const fetchPostDetail = async () => {
   try {
     const postId = route.params.id;
     const res = await getPostDetailApi(postId);
     post.value = res.data;
+    fetchComments();
   } catch (error) {
     console.error("抓取失敗", error);
     // alert("貼文不存在");

@@ -6,7 +6,6 @@
       <div class="register-header">
         <div class="icon-badge">✨</div>
         <h2>註冊新帳號</h2>
-        <p>加入 SocialNexus，開始你的跨界交流</p>
       </div>
 
       <form @submit.prevent="handleRegister" class="register-form">

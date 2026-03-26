@@ -1,22 +1,5 @@
-<script setup>
-import { useRouter } from 'vue-router';
-
-// 初始化路由
-const router = useRouter();
-
-/**
- * 處理頁面跳轉
- * @param {string} path 路徑 
- */
-const goTo = (path) => {
-  router.push(path);
-};
-</script>
-
 <template>
   <div class="landing-page">
-    
-
     <section class="hero-section">
       <div class="hero-text">
         <h1 class="title">串聯想法<br>定義你的社交新空間</h1>
@@ -25,7 +8,7 @@ const goTo = (path) => {
           透過手機號碼快速驗證，開啟安全、匿名的對話視窗。
         </p>
         <div class="cta-group">
-          <button class="btn btn-primary" @click="goTo('/login')">開始體驗</button>
+          <button class="btn btn-primary" @click="goTo('/board')">開始體驗</button>
           <button class="btn btn-outline" @click="goTo('/register')">註冊帳號</button>
         </div>
       </div>
@@ -59,6 +42,11 @@ const goTo = (path) => {
   </div>
 </template>
 
+<script setup>
+import { useNav } from '@/utils/navigation';
+
+const { goTo } = useNav();
+</script>
 
 <style scoped>
 /* 全域容器設定 */

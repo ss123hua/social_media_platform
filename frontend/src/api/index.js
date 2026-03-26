@@ -1,4 +1,5 @@
 import axios from 'axios';
+import router from '@/router';
 
 const api = axios.create({
     baseURL: 'http://localhost:8081/api', 
@@ -12,5 +13,17 @@ api.interceptors.request.use(config => {
     if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;
 }, error => Promise.reject(error));
+
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (error.response && error.response.status === 401) {
+        localStorage.removeItem('token');
+        router.push('/login');
+        alert('登入已過期，請重新登入');
+        }
+        return Promise.reject(error);
+    }
+);
 
 export default api;

@@ -4,6 +4,7 @@ import esun.backend.dto.LoginRequest;
 import esun.backend.dto.RegisterRequest;
 import esun.backend.entity.User;
 import esun.backend.repo.UserRepository;
+import esun.backend.utils.JwtUtils;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -20,11 +21,15 @@ public class AuthService {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+
+    @Autowired
+    private JwtUtils jwtUtils;
 
     @Transactional
     public ResponseEntity<?> register(RegisterRequest req) {
-        // 1. 檢查手機號是否已存在 (也可寫在 SP 內)
+        // 1. 檢查手機號是否已存在
         if (userRepository.existsByPhone(req.getPhone())) {
             return ResponseEntity.badRequest().body("手機號碼已存在");
         }
@@ -41,20 +46,23 @@ public class AuthService {
     }
 
     public ResponseEntity<?> login(LoginRequest req) {
-//        // 1. 透過 SP 找使用者
-//        User user = userRepository.findUserByPhoneSP(req.getPhone());
-//
-//        if (user == null || !passwordEncoder.matches(req.getPassword(), user.getPassword())) {
-//            return ResponseEntity.status(401).body("手機號碼或密碼錯誤");
-//        }
-//
-//        // 2. 驗證成功，發放 JWT
-//        String token = jwtUtils.generateToken(user.getTelephone());
-//
-//        Map<String, String> response = new HashMap<>();
-//        response.put("token", token);
-//        response.put("username", user.getUserName());
+        User user = userRepository.findByPhone(req.getPhone()).orElse(null);
 
-        return ResponseEntity.ok("登入成功");
+        if (user == null) {
+            return ResponseEntity.status(401).body("手機號碼不存在");
+        }
+
+        if (passwordEncoder.matches(req.getPassword(), user.getPassword())) {
+            String token = jwtUtils.generateToken(user.getPhone());
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("token", token);
+            response.put("userName", user.getUserName());
+            response.put("message", "登入成功");
+
+            return ResponseEntity.ok(response);
+        }
+
+        return ResponseEntity.status(401).body("密碼錯誤");
     }
 }

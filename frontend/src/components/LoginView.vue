@@ -16,7 +16,7 @@
             <input 
               type="tel" 
               v-model="loginForm.phone" 
-              placeholder="0912345678" 
+              placeholder="" 
               required
             />
           </div>
@@ -29,7 +29,7 @@
             <input 
               type="password" 
               v-model="loginForm.password" 
-              placeholder="••••••••" 
+              placeholder="" 
               required
             />
           </div>
@@ -62,6 +62,7 @@ const handleLogin = async () => {
   try {
     const response = await loginApi(loginForm);
     if (response.data.token) {
+      alert('登入成功！');
       localStorage.setItem('user_token', response.data.token);
       router.push('/board');
     }

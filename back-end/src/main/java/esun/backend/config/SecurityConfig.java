@@ -32,11 +32,10 @@ public class SecurityConfig {
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         // 允許所有 /api/auth/ 開頭的路徑（註冊、登入）不需驗證
-//                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/uploads/**").permitAll()
                         // 其他所有請求都必須登入後才能存取
-                                .anyRequest().permitAll()
-
-//                        .anyRequest().authenticated()
+                        .anyRequest().authenticated()
                 );
 
         return http.build();

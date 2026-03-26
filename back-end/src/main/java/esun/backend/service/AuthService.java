@@ -55,9 +55,15 @@ public class AuthService {
             String token = jwtUtils.generateToken(user.getPhone());
 
             Map<String, Object> response = new HashMap<>();
-            response.put("token", token);
-            response.put("userName", user.getUserName());
             response.put("message", "登入成功");
+
+            Map<String, Object> userData = new HashMap<>();
+            userData.put("token", token);
+            userData.put("userId", user.getUserId());
+            userData.put("userName", user.getUserName());
+            userData.put("phone", user.getPhone());
+
+            response.put("user", userData);
 
             return ResponseEntity.ok(response);
         }

@@ -116,6 +116,6 @@ const handlePublish = async () => {
 .footer-label { font-size: 10px; color: #64748b; margin-bottom: 20px; }
 
 .action-row { display: flex; justify-content: space-between; }
-.btn-cancel { background: transparent; border: 1px solid #fff; color: white; padding: 10px 40px; border-radius: 8px; cursor: pointer; }
+.btn-cancel { background: #333; border: 1px solid #fff; color: white; padding: 10px 40px; border-radius: 8px; cursor: pointer; }
 .btn-submit { background: #2563eb; border: none; color: white; padding: 10px 40px; border-radius: 8px; cursor: pointer; }
 </style>

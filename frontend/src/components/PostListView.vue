@@ -10,10 +10,6 @@
       <div class="post-grid">
         <div v-for="post in posts" :key="post.postId" class="post-card" @click="$router.push(`/post/${post.postId}`)">
           <div class="card-header">
-            <div class="user-meta">
-              <div class="avatar-icon blue">»</div>
-              <div class="dots-menu">⋮</div>
-            </div>
             <img :src="'http://localhost:8081' + post.image || 'default-image.png'" alt="post image" class="post-img">
           </div>
 

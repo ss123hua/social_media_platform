@@ -5,7 +5,7 @@ import RegisterView from '@/components/RegisterView.vue';
 import PostListView from '@/components/PostListView.vue';
 import CreatePostView from '@/components/CreatePostView.vue';
 import PostDetailView from '@/components/PostDetailView.vue';
-
+import EditPostView from '@/components/EditPostView.vue';
 
 const routes = [
     { path: '/', component: HomeView },
@@ -13,7 +13,8 @@ const routes = [
     { path: '/register', component: RegisterView },
     { path: '/board', component: PostListView },
     { path: '/create-post', component: CreatePostView, meta: { requiresAuth: true } },
-    { path: '/post/:id', component: PostDetailView, props: true }
+    { path: '/post/:id', component: PostDetailView, props: true },
+    { path: '/post/edit/:id', component: EditPostView, props: true, meta: { requiresAuth: true } },
 ];
 
 const router = createRouter({

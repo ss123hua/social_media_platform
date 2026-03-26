@@ -61,10 +61,12 @@ const loginForm = reactive({
 const handleLogin = async () => {
   try {
     const response = await loginApi(loginForm);
-    if (response.data.token) {
+    if (response.data.user) {
+      console.log(response.data.user);
       alert('登入成功！');
-      localStorage.setItem('user_token', response.data.token);
-      localStorage.setItem('user_name', response.data.userName);
+      localStorage.setItem('user_token', response.data.user.token);
+      localStorage.setItem('user_name', response.data.user.userName);
+      localStorage.setItem('user_id', response.data.user.userId);
       router.push('/board');
     }
   } catch (error) {

@@ -38,6 +38,7 @@ watch(() => route.path, () => {
 const handleLogout = () => {
   localStorage.removeItem('user_token');
   localStorage.removeItem('user_name');
+  localStorage.removeItem('user_id');
   router.push('/login');
 };
 </script>

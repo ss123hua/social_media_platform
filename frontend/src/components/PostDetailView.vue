@@ -3,7 +3,13 @@
     <div class="detail-card">
       <div class="post-header">
         <h3>{{ post.title }}</h3>
-        <div class="dots-menu">⋮</div>
+        <div v-if="isAuthor" class="menu-container">
+          <div class="dots-menu" @click="showMenu = !showMenu">⋮</div>
+          <ul v-if="showMenu" class="menu-list">
+            <li @click="goToEdit">編輯貼文</li>
+            <li @click="handleDelete" class="delete-item">刪除貼文</li>
+          </ul>
+        </div>
       </div>
 
       <div v-if="post.image" class="post-image-container">
@@ -43,18 +49,41 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
-import { useRoute } from 'vue-router';
-import { getPostDetailApi } from '@/api/post';
+import { ref, computed, onMounted } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { getPostDetailApi, deletePostApi } from '@/api/post';
 
 const route = useRoute();
+const router = useRouter();
 const post = ref(null);
 const loading = ref(true);
+const currentUser = ref(parseInt(localStorage.getItem('user_id')));
+const showMenu = ref(false);
+
+const isAuthor = computed(() => {
+  return post.value && post.value.user.userId === currentUser.value;
+});
+
+const goToEdit = () => {
+  showMenu.value = false;
+  router.push(`/post/edit/${post.value.postId}`); 
+};
+
+// 刪除邏輯
+const handleDelete = async () => {
+  if (!confirm("確定要刪除這篇貼文嗎？")) return;
+  try {
+    await deletePostApi(post.value.postId);
+    alert("刪除成功");
+    router.push('/board'); 
+  } catch (err) {
+    alert("刪除失敗：" + (err.response?.data || "權限不足"));
+  }
+};
 
 const fetchPostDetail = async () => {
   try {
     const postId = route.params.id;
-    // 🚩 確保 api/post.js 裡有這個 getPostDetailApi
     const res = await getPostDetailApi(postId);
     post.value = res.data;
   } catch (error) {
@@ -107,5 +136,76 @@ onMounted(() => {
 .post-text {
   white-space: pre-wrap; /* 讓內容支援換行 */
   margin-bottom: 20px;
+}
+
+.header-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.dots-menu {
+  cursor: pointer;
+  font-size: 1.5rem;
+  color: #aab4be;
+  transition: color 0.2s;
+}
+.dots-menu:hover {
+  color: #fff;
+}
+
+/* 🚩 彈出選單容器 */
+.dropdown-menu {
+  position: absolute;
+  top: 30px;
+  right: 0;
+  background-color: #1a1a2e; /* 與卡片同色或稍淺 */
+  border: 1px solid #333;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  z-index: 100;
+  width: 120px;
+  overflow: hidden;
+}
+
+.menu-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.menu-item {
+  padding: 12px 15px;
+  cursor: pointer;
+  color: #fff;
+  transition: background 0.2s;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.menu-item:hover {
+  background-color: #2a2a4e;
+}
+
+/* 🚩 刪除項目的特殊顏色 */
+.menu-item.delete {
+  color: #ff4d4f;
+}
+.menu-item.delete:hover {
+  background-color: rgba(255, 77, 79, 0.1);
+}
+
+/* 🚩 對話框疊加層 (Modals) */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 200;
 }
 </style>

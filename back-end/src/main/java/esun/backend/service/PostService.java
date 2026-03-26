@@ -3,6 +3,7 @@ package esun.backend.service;
 import esun.backend.dto.PostDetailDTO;
 import esun.backend.entity.Post;
 import esun.backend.entity.User;
+import esun.backend.repo.CommentRepository;
 import esun.backend.repo.PostRepository;
 import esun.backend.repo.UserRepository;
 import jakarta.transaction.Transactional;
@@ -28,6 +29,9 @@ public class PostService {
     private PostRepository postRepository;
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private CommentRepository commentRepository;
 
     @Transactional
     public ResponseEntity<?> createPost(String title, String content, MultipartFile image, String phone) {
@@ -99,6 +103,9 @@ public class PostService {
         dto.setImage(post.getImage());
         dto.setLikeCount(post.getLikeCount());
         dto.setCreatedAt(post.getCreatedAt());
+
+        int count = commentRepository.countByPostPostId(post.getPostId());
+        dto.setCommentCount(count);
 
         // 只封裝 User 的 ID 和 Name
         dto.setUser(new PostDetailDTO.UserInfo(

@@ -20,8 +20,8 @@
 
           <div class="card-footer">
             <div class="interaction-icons">
-              <span>♡ {{ post.likeCount }}</span> 
-              <span>💬</span>
+              <span>♡ {{ post.likeCount || 0 }}</span> 
+              <span>💬 {{ post.commentCount || 0 }}</span>
             </div>
           </div>
         </div>

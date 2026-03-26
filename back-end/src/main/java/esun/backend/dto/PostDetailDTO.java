@@ -18,6 +18,7 @@ public class PostDetailDTO {
     private String image;
     private Integer likeCount;
     private LocalDateTime createdAt;
+    private Integer commentCount;
     private UserInfo user;
 
     @Data
